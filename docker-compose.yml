@@ -1,0 +1,53 @@
+
+services:
+
+  web:
+    image: nginx:latest
+    container_name: web-tier
+    ports:
+      - "8080:80"
+    volumes:
+      - ./web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - web-data:/usr/share/nginx/html
+    networks:
+      - frontend
+    depends_on:
+      - app
+    restart: always
+
+  app:
+    build: ./app
+    container_name: app-tier
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root123
+      DB_NAME: studentdb
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      - db
+    restart: always
+
+  db:
+    image: mysql:8.0
+    container_name: db-tier
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: studentdb
+    volumes:
+      - db-data:/var/lib/mysql
+    networks:
+      - backend
+    restart: always
+
+volumes:
+  web-data:
+  db-data:
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
